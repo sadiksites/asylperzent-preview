@@ -5,9 +5,8 @@ backend:
   branch: main
   auth_type: pkce
   base_url: https://auth.decapbridge.com
-  # DecapBridge site ID: заменить DECAPBRIDGE_SITE_ID в двух строках ниже
-  auth_endpoint: /sites/DECAPBRIDGE_SITE_ID/pkce
-  auth_token_endpoint: /sites/DECAPBRIDGE_SITE_ID/token
+  auth_endpoint: /sites/37b43cfd-6ac5-447e-82a9-7279e538a475/pkce
+  auth_token_endpoint: /sites/37b43cfd-6ac5-447e-82a9-7279e538a475/token
   gateway_url: https://gateway.decapbridge.com
   squash_merges: true
   commit_messages:
