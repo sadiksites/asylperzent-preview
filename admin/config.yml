@@ -5,14 +5,26 @@ backend:
   branch: main
   auth_type: pkce
   base_url: https://auth.decapbridge.com
-  # TODO: вставить DecapBridge site ID
-  auth_endpoint: /sites//pkce
-  auth_token_endpoint: /sites//token
+  # DecapBridge site ID: заменить DECAPBRIDGE_SITE_ID в двух строках ниже
+  auth_endpoint: /sites/DECAPBRIDGE_SITE_ID/pkce
+  auth_token_endpoint: /sites/DECAPBRIDGE_SITE_ID/token
   gateway_url: https://gateway.decapbridge.com
   squash_merges: true
-site_url: https://sadiksites.github.io/asylperzent-preview/
-display_url: https://sadiksites.github.io/asylperzent-preview/
-logo_url: https://sadiksites.github.io/asylperzent-preview/img/logo.jpg
+  commit_messages:
+    create: 'CMS: создано {{slug}} — {{author-name}} <{{author-login}}> via DecapBridge'
+    update: 'CMS: изменено {{slug}} — {{author-name}} <{{author-login}}> via DecapBridge'
+    delete: 'CMS: удалено {{slug}} — {{author-name}} <{{author-login}}> via DecapBridge'
+    uploadMedia: 'CMS: фото {{path}} — {{author-name}} <{{author-login}}> via DecapBridge'
+    deleteMedia: 'CMS: удалено фото {{path}} — {{author-name}} <{{author-login}}> via DecapBridge'
+    openAuthoring: '{{message}} - {{author-name}} <{{author-login}}> via DecapBridge'
+auth:
+  email_claim: email
+  first_name_claim: first_name
+  last_name_claim: last_name
+  avatar_url_claim: avatar_url
+site_url: https://asylperzent.edu.kz/
+display_url: https://asylperzent.edu.kz/
+logo_url: https://asylperzent.edu.kz/img/logo.jpg
 media_folder: img/uploads
 public_folder: img/uploads
 collections:
@@ -42,7 +54,17 @@ collections:
       widget: list
       fields: [{name: kk, label: KZ}, {name: ru, label: RU}]
     - {name: gallery, label: Фотогалерея, widget: list, field: {name: photo, label: Фото, widget: image}}
-    - {name: news, label: Новости (скрыто), widget: list, required: false, fields: [{name: date, label: Дата, widget: datetime}, {name: title, label: Заголовок, widget: object, fields: [{name: kk, label: KZ}, {name: ru, label: RU}]}]}
+    - {name: news, label: Новости (показываются на сайте над фотогалереей), label_singular: новость, widget: list, required: false, summary: '{{fields.date}} — {{fields.title.ru}}', fields: [{name: date, label: Дата, widget: datetime, format: 'YYYY-MM-DD', date_format: 'DD.MM.YYYY', time_format: false}, {name: title, label: Заголовок, widget: object, fields: [{name: kk, label: KZ}, {name: ru, label: RU}]}, {name: text, label: Текст новости, widget: object, required: false, fields: [{name: kk, label: KZ, widget: text, required: false}, {name: ru, label: RU, widget: text, required: false}]}, {name: photo, label: Фото (необязательно), widget: image, required: false}]}
+    - name: stats
+      label: Цифры (дети, воспитатели, группы)
+      widget: list
+      fields: [{name: n, label: Число}, {name: kk, label: KZ}, {name: ru, label: RU}]
+    - name: staff
+      label: Коллектив (фото и ФИО)
+      label_singular: сотрудника
+      widget: list
+      summary: '{{fields.name}}'
+      fields: [{name: photo, label: Фото, widget: image}, {name: name, label: ФИО}]
     - name: contact
       label: Контакты
       widget: object
@@ -53,3 +75,4 @@ collections:
       - {name: watel, label: WhatsApp (цифры)}
       - {name: ig, label: Instagram}
       - {name: hours, label: Режим, widget: object, fields: [{name: kk, label: KZ}, {name: ru, label: RU}]}
+      - {name: email, label: Email, required: false}
