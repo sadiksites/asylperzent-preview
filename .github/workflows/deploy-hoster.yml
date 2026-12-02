@@ -1,0 +1,51 @@
+name: Deploy to Hoster.KZ (asylperzent.edu.kz)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-hoster
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_DIR: ${{ secrets.FTP_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        id: chk
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "FTP secrets are not set - skipping deploy"; echo "ok=0" >> "$GITHUB_OUTPUT"
+          else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Install lftp
+        if: steps.chk.outputs.ok == '1'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload changed files (no delete on server)
+        if: steps.chk.outputs.ok == '1'
+        run: |
+          # FTPS (explicit TLS). Only uploads/overwrites repo files; nothing on the server is deleted.
+          REMOTE="${FTP_DIR:-/httpdocs}"
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" <<LFTP
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set net:max-retries 3
+          set net:timeout 30
+          mirror -R --verbose --parallel=3 \
+            --exclude-glob .git/ --exclude-glob .github/ --exclude-glob README.md --exclude-glob '*.md' \
+            . "$REMOTE"
+          bye
+          LFTP
+      - name: Check live site
+        if: steps.chk.outputs.ok == '1'
+        run: |
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://asylperzent.edu.kz/)
+          echo "HTTP $code"; test "$code" = 200
